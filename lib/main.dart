@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'auth_service.dart';
-import 'onboarding/onboarding_flow.dart';
+import 'screens/welcome_screen.dart';
 import 'screens/dashboard_screen.dart';
 
 void main() async {
@@ -23,30 +23,29 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'NeuraWealth',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
         useMaterial3: true,
+        fontFamily: 'SF Pro Display',
+        scaffoldBackgroundColor: Colors.transparent,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+        ),
       ),
       home: authState.when(
         data: (user) {
           if (user == null) {
-            // Show onboarding for new users
-            return const OnboardingFlow();
+            // Show welcome screen for new users
+            return const WelcomeScreen();
           } else {
             // Show dashboard for authenticated users
             return const DashboardScreen();
           }
         },
-        loading: () => const Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        ),
-        error: (error, stack) => Scaffold(
-          body: Center(
-            child: Text('Error: $error'),
-          ),
-        ),
+        loading: () => const WelcomeScreen(),
+        error: (error, stack) => const WelcomeScreen(),
       ),
     );
   }
