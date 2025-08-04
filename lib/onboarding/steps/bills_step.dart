@@ -42,6 +42,7 @@ class _BillsStepState extends ConsumerState<BillsStep> {
         dueDate: DateTime.now().add(const Duration(days: 30)),
         category: _categoryController.text.trim(),
         isRecurring: _isRecurring,
+        createdAt: DateTime.now(),
       );
 
       final currentBills = ref.read(onboardingDataProvider).bills;

@@ -44,8 +44,6 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
     super.dispose();
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final potsAsync = ref.watch(potsNotifierProvider);
@@ -65,13 +63,11 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
           ),
         ),
         child: SafeArea(
-          child: Stack(
-            children: [
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: CustomScrollView(
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: SlideTransition(
+              position: _slideAnimation,
+              child: CustomScrollView(
                 slivers: [
                   SliverAppBar(
                     expandedHeight: 120,
@@ -125,7 +121,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -286,27 +282,10 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
       loading: () => const Center(
         child: CircularProgressIndicator(color: Colors.white),
       ),
-      error: (error, stack) => GlassCard(
-        child: Column(
-          children: [
-            const Icon(Icons.error, color: Colors.red, size: 48),
-            const SizedBox(height: 16),
-            Text(
-              'Failed to load pots',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.white,
-                fontFamily: 'SF Pro Display',
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Please try again',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontFamily: 'SF Pro Text',
-              ),
-            ),
-          ],
+      error: (_, __) => const Center(
+        child: Text(
+          'Failed to load pots',
+          style: TextStyle(color: Colors.white),
         ),
       ),
     );

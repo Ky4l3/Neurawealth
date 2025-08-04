@@ -19,7 +19,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
   
-  DateTime _selectedDate = DateTime.now();
+
   int _selectedMonth = DateTime.now().month;
   int _selectedYear = DateTime.now().year;
 
@@ -100,7 +100,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
   @override
   Widget build(BuildContext context) {
     final billsAsync = ref.watch(billsNotifierProvider);
-    final remainingBills = ref.watch(remainingBillsProvider);
+
     final isPremium = ref.watch(userSubscriptionProvider);
     final overdueBillsAsync = ref.watch(overdueBillsProvider);
     final billsDueSoonAsync = ref.watch(billsDueSoonProvider);
@@ -505,7 +505,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
               ),
             ),
             const SizedBox(height: 16),
-            ...sortedBills.map((bill) => _buildBillCard(bill)).toList(),
+            ...sortedBills.map((bill) => _buildBillCard(bill)),
           ],
         );
       },
