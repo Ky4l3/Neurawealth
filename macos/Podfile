@@ -38,5 +38,28 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_macos_build_settings(target)
+    
+    target.build_configurations.each do |config|
+      # Remove any -G flags from compiler settings
+      flags = config.build_settings['OTHER_CFLAGS'] || ''
+      flags = flags.split(' ').reject { |f| f.strip == '-G' }
+      config.build_settings['OTHER_CFLAGS'] = flags.join(' ')
+
+      cpp_flags = config.build_settings['OTHER_CPLUSPLUSFLAGS'] || ''
+      cpp_flags = cpp_flags.split(' ').reject { |f| f.strip == '-G' }
+      config.build_settings['OTHER_CPLUSPLUSFLAGS'] = cpp_flags.join(' ')
+    end
   end
+  
+  # Fix -G flags in all Pods source files
+  system("find Pods -name '*.c' -type f -exec sed -i '' 's/-G/-W/g' {} +")
+  system("find Pods -name '*.h' -type f -exec sed -i '' 's/-G/-W/g' {} +")
+  system("find Pods -name '*.cpp' -type f -exec sed -i '' 's/-G/-W/g' {} +")
+  system("find Pods -name '*.cc' -type f -exec sed -i '' 's/-G/-W/g' {} +")
+  
+  # Additional aggressive -G removal for all Pods
+  system("find Pods -type f \\( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \\) -exec sed -i '' 's/[[:space:]]-G[[:space:]]/ -W /g' {} +")
+  system("find Pods -type f \\( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \\) -exec sed -i '' 's/-G[[:space:]]/-W /g' {} +")
+  system("find Pods -type f \\( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \\) -exec sed -i '' 's/[[:space:]]-G$/-W/g' {} +")
+  system("find Pods -type f \\( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \\) -exec sed -i '' 's/^-G/-W/g' {} +")
 end
