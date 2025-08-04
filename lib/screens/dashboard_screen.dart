@@ -5,6 +5,7 @@ import '../onboarding/glass_card.dart';
 import '../providers/dashboard_providers.dart';
 import 'net_worth_detail_screen.dart';
 import 'pots_screen.dart';
+import 'bills_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -447,8 +448,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 Icons.receipt,
                 Colors.orange[400]!,
                 () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Bills screen coming soon!')),
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const BillsScreen(),
+                    ),
                   );
                 },
               ),
