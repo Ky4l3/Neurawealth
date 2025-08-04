@@ -132,28 +132,6 @@ class FinancialService extends ChangeNotifier {
     }
   }
 
-  // Generate AI insight based on spending patterns
-  Future<void> _generateAIInsight() async {
-    if (_userProfile == null) return;
-
-    try {
-      // Simple AI insight generation based on spending patterns
-      final spendingPercentage = _userProfile!.monthlyExpenses / _userProfile!.monthlyIncome * 100;
-      
-      if (spendingPercentage > 90) {
-        _aiInsight = "You're spending most of your income. Consider reviewing your expenses.";
-      } else if (spendingPercentage > 70) {
-        _aiInsight = "You're managing your expenses well. Keep up the good work!";
-      } else {
-        _aiInsight = "You're saving a good portion of your income. Great job!";
-      }
-      
-      notifyListeners();
-    } catch (e) {
-      debugPrint('Error generating AI insight: $e');
-    }
-  }
-
   // Calculate net worth
   double get netWorth {
     if (_userProfile == null) return 0.0;

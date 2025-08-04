@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../services/financial_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth_service.dart';
-import 'budget_screen.dart';
-import 'bills_screen.dart';
-import 'goals_screen.dart';
 
-class DashboardScreen extends StatefulWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen>
+class _DashboardScreenState extends ConsumerState<DashboardScreen>
     with TickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -35,7 +31,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOut));
     
     _animationController.forward();
-    _loadUserData();
   }
 
   @override
@@ -44,22 +39,17 @@ class _DashboardScreenState extends State<DashboardScreen>
     super.dispose();
   }
 
-  Future<void> _loadUserData() async {
-    final auth = Provider.of<AuthService>(context, listen: false);
-    final financial = Provider.of<FinancialService>(context, listen: false);
-    
-    if (auth.isAuthenticated) {
-      await financial.loadUserProfile(auth.userId ?? 'user_${DateTime.now().millisecondsSinceEpoch}');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final authService = ref.watch(authServiceProvider);
+    
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: _loadUserData,
+          onRefresh: () async {
+            // Refresh data
+          },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: FadeTransition(
@@ -71,7 +61,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeader(),
+                      _buildHeader(authService),
                       const SizedBox(height: 24),
                       _buildNetWorthCard(),
                       const SizedBox(height: 16),
@@ -97,9 +87,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  Widget _buildHeader() {
-    final auth = Provider.of<AuthService>(context);
-    
+  Widget _buildHeader(AuthService authService) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -114,7 +102,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
             ),
             Text(
-              'user@example.com', // Mock email for now
+              authService.currentUser?.email ?? 'user@example.com',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Colors.grey[600],
               ),
@@ -125,7 +113,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           icon: const Icon(Icons.more_vert),
           onSelected: (value) {
             if (value == 'logout') {
-              auth.signOut();
+              authService.signOut();
             }
           },
           itemBuilder: (context) => [
@@ -146,150 +134,128 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildNetWorthCard() {
-    return Consumer<FinancialService>(
-      builder: (context, financial, child) {
-        final netWorth = financial.netWorth;
-        final isPositive = netWorth >= 0;
-        
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Net Worth',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
-                      ),
-                    ),
-                    Icon(
-                      Icons.account_balance_wallet,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
                 Text(
-                  '\$${netWorth.toStringAsFixed(2)}',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isPositive ? Colors.green[700] : Colors.red[700],
+                  'Net Worth',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[700],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  isPositive ? 'You\'re in the green!' : 'Keep working on it',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[600],
-                  ),
+                Icon(
+                  Icons.account_balance_wallet,
+                  color: Theme.of(context).primaryColor,
                 ),
               ],
             ),
-          ),
-        );
-      },
+            const SizedBox(height: 12),
+            Text(
+              '\$0.00',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.green[700],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Start building your wealth!',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.grey[600],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildMonthlyBalanceCard() {
-    return Consumer<FinancialService>(
-      builder: (context, financial, child) {
-        final balance = financial.monthlyBalance;
-        final isPositive = balance >= 0;
-        
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Monthly Balance',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
-                      ),
-                    ),
-                    Icon(
-                      Icons.trending_up,
-                      color: isPositive ? Colors.green[600] : Colors.red[600],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
                 Text(
-                  '\$${balance.toStringAsFixed(2)}',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isPositive ? Colors.green[700] : Colors.red[700],
+                  'Monthly Balance',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[700],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  isPositive ? 'Great job this month!' : 'Watch your spending',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[600],
-                  ),
+                Icon(
+                  Icons.trending_up,
+                  color: Colors.green[600],
                 ),
               ],
             ),
-          ),
-        );
-      },
+            const SizedBox(height: 12),
+            Text(
+              '\$0.00',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.green[700],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Track your income and expenses',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.grey[600],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildAIInsightCard() {
-    return Consumer<FinancialService>(
-      builder: (context, financial, child) {
-        final insight = financial.aiInsight;
-        
-        if (insight == null) return const SizedBox();
-        
-        return Card(
-          color: const Color(0xFF0F766E),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Card(
+      color: const Color(0xFF0F766E),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.psychology,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'AI Insight',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
+                const Icon(
+                  Icons.psychology,
+                  color: Colors.white,
+                  size: 20,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(width: 8),
                 Text(
-                  insight,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  'AI Insight',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
                 ),
               ],
             ),
-          ),
-        );
-      },
+            const SizedBox(height: 12),
+            Text(
+              'Complete your profile to get personalized financial insights!',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -312,10 +278,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                 'Budget',
                 Icons.category,
                 Colors.blue[600]!,
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const BudgetScreen()),
-                ),
+                () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Budget screen coming soon!')),
+                  );
+                },
               ),
             ),
             const SizedBox(width: 12),
@@ -324,10 +291,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                 'Bills',
                 Icons.receipt,
                 Colors.orange[600]!,
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const BillsScreen()),
-                ),
+                () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Bills screen coming soon!')),
+                  );
+                },
               ),
             ),
             const SizedBox(width: 12),
@@ -336,10 +304,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                 'Goals',
                 Icons.savings,
                 Colors.green[600]!,
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const GoalsScreen()),
-                ),
+                () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Goals screen coming soon!')),
+                  );
+                },
               ),
             ),
           ],
@@ -373,221 +342,138 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildBudgetOverview() {
-    return Consumer<FinancialService>(
-      builder: (context, financial, child) {
-        final profile = financial.userProfile;
-        if (profile == null) {
-          return const SizedBox();
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Financial Overview',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[800],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Financial Overview',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: Colors.grey[800],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Monthly Balance',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          '\$${(profile.monthlyIncome - profile.monthlyExpenses).toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: (profile.monthlyIncome - profile.monthlyExpenses) >= 0 
-                                ? Colors.green[600] 
-                                : Colors.red[600],
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'Monthly Balance',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Income',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                        Text(
-                          '\$${profile.monthlyIncome.toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: Colors.green[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Expenses',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                        Text(
-                          '\$${profile.monthlyExpenses.toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: Colors.red[600],
-                          ),
-                        ),
-                      ],
+                    Text(
+                      '\$0.00',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green[600],
+                      ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Income',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    Text(
+                      '\$0.00',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.green[600],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Expenses',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    Text(
+                      '\$0.00',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.red[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildUpcomingBills() {
-    return Consumer<FinancialService>(
-      builder: (context, financial, child) {
-        final upcomingBills = financial.upcomingBills;
-        if (upcomingBills.isEmpty) return const SizedBox();
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Upcoming Bills',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[800],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Upcoming Bills',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: Colors.grey[800],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'No bills added yet. Add your recurring bills to track expenses.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.grey[600],
               ),
             ),
-            const SizedBox(height: 16),
-            ...upcomingBills.take(3).map((bill) {
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: Icon(
-                    Icons.receipt,
-                    color: Colors.orange[600],
-                  ),
-                  title: Text(
-                    bill.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    'Due: ${_formatDate(bill.dueDate)}',
-                    style: TextStyle(color: Colors.grey[600]),
-                  ),
-                  trailing: Text(
-                    '\$${bill.amount.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              );
-            }),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildSavingsGoals() {
-    return Consumer<FinancialService>(
-      builder: (context, financial, child) {
-        final profile = financial.userProfile;
-        if (profile == null || profile.goals.isEmpty) return const SizedBox();
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Financial Goals',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[800],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Financial Goals',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: Colors.grey[800],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'No goals set yet. Create savings goals to track your progress.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.grey[600],
               ),
             ),
-            const SizedBox(height: 16),
-            ...profile.goals.take(3).map((goal) {
-              final progress = goal.targetAmount > 0 
-                  ? (goal.currentAmount / goal.targetAmount) * 100 
-                  : 0.0;
-              
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            goal.name,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            '${progress.toStringAsFixed(1)}%',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: progress >= 100 ? Colors.green[600] : Colors.blue[600],
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      LinearProgressIndicator(
-                        value: progress / 100,
-                        backgroundColor: Colors.grey[300],
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          progress >= 100 ? Colors.green : Colors.blue,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '\$${goal.currentAmount.toStringAsFixed(2)} / \$${goal.targetAmount.toStringAsFixed(2)}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
   }
 } 
