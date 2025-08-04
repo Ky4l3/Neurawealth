@@ -78,7 +78,7 @@ final unlockedAchievementsProvider = FutureProvider<List<Achievement>>((ref) asy
 final totalPointsProvider = FutureProvider<int>((ref) async {
   final achievementsAsync = ref.watch(unlockedAchievementsProvider);
   return achievementsAsync.when(
-    data: (achievements) => achievements.fold(0, (sum, achievement) => sum + achievement.points),
+    data: (achievements) => achievements.fold<int>(0, (sum, achievement) => sum + achievement.points),
     loading: () => 0,
     error: (_, __) => 0,
   );
@@ -99,14 +99,20 @@ final levelProgressProvider = FutureProvider<double>((ref) async {
   final pointsAsync = ref.watch(userPointsProvider);
   final levelAsync = ref.watch(userLevelProvider);
   
-  return Future.wait([pointsAsync, levelAsync]).then((results) {
-    final points = results[0] as int;
-    final level = results[1] as int;
-    final pointsForCurrentLevel = (level - 1) * 100;
-    final pointsForNextLevel = level * 100;
-    final progress = (points - pointsForCurrentLevel) / (pointsForNextLevel - pointsForCurrentLevel);
-    return progress.clamp(0.0, 1.0);
-  });
+  return pointsAsync.when(
+    data: (points) => levelAsync.when(
+      data: (level) {
+        final pointsForCurrentLevel = (level - 1) * 100;
+        final pointsForNextLevel = level * 100;
+        final progress = (points - pointsForCurrentLevel) / (pointsForNextLevel - pointsForCurrentLevel);
+        return progress.clamp(0.0, 1.0);
+      },
+      loading: () => 0.0,
+      error: (_, __) => 0.0,
+    ),
+    loading: () => 0.0,
+    error: (_, __) => 0.0,
+  );
 });
 
 // StateNotifier for managing achievements
