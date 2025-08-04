@@ -7,8 +7,11 @@ class AuthService extends ChangeNotifier {
   // User? get user => _auth.currentUser;
 
   // Mock user for now
-  bool get isAuthenticated => false;
-  String? get userId => null;
+  bool _isAuthenticated = false;
+  String? _userId;
+
+  bool get isAuthenticated => _isAuthenticated;
+  String? get userId => _userId;
 
   // Future<UserCredential?> signUp(String email, String password) async {
   //   try {
@@ -53,17 +56,33 @@ class AuthService extends ChangeNotifier {
   Future<bool> signUp(String email, String password) async {
     // Mock implementation
     await Future.delayed(const Duration(seconds: 1));
+    _isAuthenticated = true;
+    _userId = 'user_${DateTime.now().millisecondsSinceEpoch}';
+    notifyListeners();
     return true;
   }
 
   Future<bool> signIn(String email, String password) async {
     // Mock implementation
     await Future.delayed(const Duration(seconds: 1));
+    _isAuthenticated = true;
+    _userId = 'user_${DateTime.now().millisecondsSinceEpoch}';
+    notifyListeners();
     return true;
   }
 
   Future<void> signOut() async {
     // Mock implementation
     await Future.delayed(const Duration(milliseconds: 500));
+    _isAuthenticated = false;
+    _userId = null;
+    notifyListeners();
+  }
+
+  // Method to simulate completing onboarding
+  void completeOnboarding() {
+    _isAuthenticated = true;
+    _userId = 'user_${DateTime.now().millisecondsSinceEpoch}';
+    notifyListeners();
   }
 } 

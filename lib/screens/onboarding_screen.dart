@@ -147,6 +147,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     
     await financialService.saveUserProfile(userProfile);
     
+    // Mark user as authenticated
+    authService.completeOnboarding();
+    
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => const DashboardScreen()),
