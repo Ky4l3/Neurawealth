@@ -6,6 +6,9 @@ import '../providers/dashboard_providers.dart';
 import 'net_worth_detail_screen.dart';
 import 'pots_screen.dart';
 import 'bills_screen.dart';
+import 'gamification_screen.dart';
+import 'insights_screen.dart';
+import 'analytics_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -466,6 +469,55 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const PotsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildActionCard(
+                'Gamification',
+                Icons.stars,
+                Colors.amber[400]!,
+                () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const GamificationScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildActionCard(
+                'Insights',
+                Icons.psychology,
+                Colors.purple[400]!,
+                () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const InsightsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildActionCard(
+                'Analytics',
+                Icons.analytics,
+                Colors.indigo[400]!,
+                () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const AnalyticsScreen(),
                     ),
                   );
                 },
