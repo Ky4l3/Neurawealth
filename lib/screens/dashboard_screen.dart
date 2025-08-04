@@ -4,6 +4,7 @@ import '../auth_service.dart';
 import '../onboarding/glass_card.dart';
 import '../providers/dashboard_providers.dart';
 import 'net_worth_detail_screen.dart';
+import 'pots_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -455,12 +456,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             const SizedBox(width: 12),
             Expanded(
               child: _buildActionCard(
-                'Goals',
+                'Pots',
                 Icons.savings,
                 Colors.green[400]!,
                 () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Goals screen coming soon!')),
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const PotsScreen(),
+                    ),
                   );
                 },
               ),
