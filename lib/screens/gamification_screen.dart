@@ -84,7 +84,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
                         'Gamification',
                         style: TextStyle(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -98,7 +98,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
                               'Earn points and unlock achievements',
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'SF Pro Text',
+                                fontFamily: 'System',
                               ),
                             ),
                           ],
@@ -195,14 +195,14 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             Text(
               title,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Colors.white.withValues(alpha: 0.7),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
           ],
@@ -219,14 +219,14 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             Text(
               title,
               style: const TextStyle(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
           ],
@@ -247,14 +247,14 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const Text(
               'Next Level',
               style: TextStyle(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 8),
@@ -281,14 +281,14 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const Text(
               'Next Level',
               style: TextStyle(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
           ],
@@ -311,7 +311,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 16),
@@ -321,7 +321,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               const SizedBox(height: 12),
@@ -333,7 +333,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 12),
@@ -391,7 +391,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                         ),
                       ),
                     ),
@@ -418,7 +418,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
                   achievement.description,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -434,7 +434,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
                       '${achievement.points} pts',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Colors.amber,
-                        fontFamily: 'SF Pro Text',
+                        fontFamily: 'System',
                       ),
                     ),
                     const Spacer(),
@@ -443,7 +443,7 @@ class _GamificationScreenState extends ConsumerState<GamificationScreen>
                         '${achievement.progress}/${achievement.target}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.7),
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ],

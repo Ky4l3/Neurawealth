@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../onboarding_providers.dart';
 import '../glass_card.dart';
-import '../../models/category.dart';
+import '../progress_bar.dart';
+import '../onboarding_providers.dart';
+import '../../models/category.dart' as category_model;
 
 class CategoriesStep extends ConsumerStatefulWidget {
   const CategoriesStep({super.key});
@@ -14,205 +13,317 @@ class CategoriesStep extends ConsumerStatefulWidget {
 }
 
 class _CategoriesStepState extends ConsumerState<CategoriesStep> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
   final _budgetController = TextEditingController();
-  bool _loading = false;
-  String? _selectedCategory;
-  String? _error;
-
-  final List<Map<String, dynamic>> _defaultCategories = [
-    {'name': 'Housing', 'icon': Icons.home, 'color': Colors.blue},
-    {'name': 'Transportation', 'icon': Icons.directions_car, 'color': Colors.green},
-    {'name': 'Food & Dining', 'icon': Icons.restaurant, 'color': Colors.orange},
-    {'name': 'Entertainment', 'icon': Icons.movie, 'color': Colors.purple},
-    {'name': 'Shopping', 'icon': Icons.shopping_bag, 'color': Colors.pink},
-    {'name': 'Healthcare', 'icon': Icons.medical_services, 'color': Colors.red},
-    {'name': 'Utilities', 'icon': Icons.electric_bolt, 'color': Colors.yellow},
-    {'name': 'Insurance', 'icon': Icons.security, 'color': Colors.indigo},
-  ];
 
   @override
   void dispose() {
+    _nameController.dispose();
     _budgetController.dispose();
     super.dispose();
   }
 
-  Future<void> _addCategory() async {
-    if (_selectedCategory == null || _budgetController.text.isEmpty) {
-      setState(() => _error = 'Please select a category and enter budget amount');
-      return;
-    }
-
-    setState(() => _loading = true);
-
-    try {
-      final budget = double.parse(_budgetController.text);
-      final category = Category(
+  void _addCategory() {
+    if (_formKey.currentState!.validate()) {
+      final category = category_model.Category(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
-        name: _selectedCategory!,
-        budgeted: budget,
+        name: _nameController.text,
+        budget: double.parse(_budgetController.text),
+        color: Colors.blue,
+        createdAt: DateTime.now(),
       );
 
-      final currentCategories = ref.read(onboardingDataProvider).categories;
-      final updatedCategories = [...currentCategories, category];
-      ref.read(onboardingDataProvider.notifier).setCategories(updatedCategories);
+      ref.read(onboardingDataProvider.notifier).addCategory(category);
 
-      // Save to Firestore
-      final uid = FirebaseAuth.instance.currentUser?.uid ?? 'temp_user';
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'categories': updatedCategories.map((c) => c.toMap()).toList()}, SetOptions(merge: true));
-
+      _nameController.clear();
       _budgetController.clear();
-      setState(() => _selectedCategory = null);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Category added successfully!')),
-        );
-      }
-    } catch (e) {
-      setState(() => _error = 'Failed to add category: $e');
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Category added successfully!')),
+      );
     }
   }
 
-  void _nextStep() {
-    ref.read(onboardingStepProvider.notifier).state++;
+  void _removeCategory(String id) {
+    ref.read(onboardingDataProvider.notifier).removeCategory(id);
   }
 
   @override
   Widget build(BuildContext context) {
-    final categories = ref.watch(onboardingDataProvider).categories;
+    final onboardingData = ref.watch(onboardingDataProvider);
 
-    return Center(
-      child: GlassCard(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              height: 120,
-              width: 120,
-              decoration: BoxDecoration(
-                color: Colors.purple.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(60),
-              ),
-              child: const Icon(
-                Icons.category,
-                size: 60,
-                color: Colors.purple,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Set up your spending categories',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF0F766E),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Allocate your budget across different spending categories.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.grey[600],
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: _defaultCategories.map((cat) {
-                final isSelected = _selectedCategory == cat['name'];
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedCategory = cat['name']),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: isSelected ? cat['color'].withOpacity(0.2) : Colors.grey[100],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected ? cat['color'] : Colors.grey[300]!,
-                        width: isSelected ? 2 : 1,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF0F766E),
+              Color(0xFF0D9488),
+              Color(0xFF0C4A6E),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: GestureDetector(
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: Column(
+                children: [
+                  const ProgressBar(step: 3, total: 5),
+                  const SizedBox(height: 32),
+                  
+                  Text(
+                    'Spending Categories',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'System',
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 16),
+                  
+                  Text(
+                    'Set up your spending categories and budgets',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.white.withOpacity(0.8),
+                      fontFamily: 'System',
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  
+                  const SizedBox(height: 32),
+                  
+                  // Add Category Form
+                  GlassCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Add Category',
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'System',
+                              ),
+                            ),
+                            
+                            const SizedBox(height: 16),
+                            
+                            TextFormField(
+                              controller: _nameController,
+                              onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+                              onEditingComplete: () => FocusScope.of(context).unfocus(),
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'Category Name',
+                                labelStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Colors.white),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter a category name';
+                                }
+                                return null;
+                              },
+                            ),
+                            
+                            const SizedBox(height: 16),
+                            
+                            TextFormField(
+                              controller: _budgetController,
+                              keyboardType: TextInputType.number,
+                              onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+                              onEditingComplete: () => FocusScope.of(context).unfocus(),
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'Monthly Budget (\$)',
+                                labelStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Colors.white),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter a budget amount';
+                                }
+                                if (double.tryParse(value) == null) {
+                                  return 'Please enter a valid number';
+                                }
+                                return null;
+                              },
+                            ),
+                            
+                            const SizedBox(height: 20),
+                            
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: _addCategory,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white.withOpacity(0.2),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Add Category',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'System',
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(cat['icon'], color: cat['color'], size: 20),
-                        const SizedBox(width: 8),
-                        Text(cat['name'], style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
-                      ],
-                    ),
                   ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 24),
-            if (_selectedCategory != null) ...[
-              TextFormField(
-                controller: _budgetController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Monthly Budget for $_selectedCategory',
-                  prefixText: '\$',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  errorText: _error,
-                ),
-                validator: (val) {
-                  if (val?.isEmpty == true) return 'Enter budget amount';
-                  if (double.tryParse(val!) == null) return 'Enter valid amount';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _loading ? null : _addCategory,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Categories List
+                  Expanded(
+                    child: onboardingData.categories.isEmpty
+                        ? Center(
+                            child: Text(
+                              'No categories added yet',
+                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                color: Colors.white.withOpacity(0.6),
+                                fontFamily: 'System',
+                              ),
+                            ),
+                          )
+                        : ListView.builder(
+                            itemCount: onboardingData.categories.length,
+                            itemBuilder: (context, index) {
+                              final cat = onboardingData.categories[index];
+                              return GlassCard(
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: cat.color.withOpacity(0.2),
+                                    child: Icon(
+                                      Icons.category,
+                                      color: cat.color,
+                                    ),
+                                  ),
+                                  title: Text(
+                                    cat.name,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: 'System',
+                                    ),
+                                  ),
+                                  trailing: Text(
+                                    '\$${cat.budget.toStringAsFixed(2)}',
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: Colors.white.withOpacity(0.8),
+                                      fontFamily: 'System',
+                                    ),
+                                  ),
+                                  onLongPress: () => _removeCategory(cat.id),
+                                ),
+                              );
+                            },
+                          ),
                   ),
-                  child: _loading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text('Add Category'),
-                ),
-              ),
-            ],
-            if (categories.isNotEmpty) ...[
-              const SizedBox(height: 24),
-              Text(
-                'Added Categories (${categories.length})',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              ...categories.map((cat) => ListTile(
-                title: Text(cat.name),
-                trailing: Text('\$${cat.budgeted.toStringAsFixed(2)}'),
-              )),
-            ],
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: _nextStep,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F766E),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                child: const Text('Next', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Navigation Buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            // Navigate back
+                            ref.read(onboardingStepProvider.notifier).state--;
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(color: Colors.white.withOpacity(0.3)),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Back',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'System',
+                            ),
+                          ),
+                        ),
+                      ),
+                      
+                      const SizedBox(width: 16),
+                      
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            // Navigate to next step
+                            ref.read(onboardingStepProvider.notifier).state++;
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white.withOpacity(0.2),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Next',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'System',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

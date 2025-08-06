@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../onboarding_providers.dart';
 import '../glass_card.dart';
+import '../progress_bar.dart';
+import '../../onboarding/onboarding_providers.dart';
 
 class IncomeStep extends ConsumerStatefulWidget {
   const IncomeStep({super.key});
@@ -14,147 +13,234 @@ class IncomeStep extends ConsumerStatefulWidget {
 
 class _IncomeStepState extends ConsumerState<IncomeStep> {
   final _formKey = GlobalKey<FormState>();
-  final _controller = TextEditingController();
-  bool _loading = false;
-  String? _error;
+  final _incomeController = TextEditingController();
 
   @override
   void dispose() {
-    _controller.dispose();
+    _incomeController.dispose();
     super.dispose();
-  }
-
-  Future<void> _saveIncome() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _loading = true);
-
-    try {
-      final income = double.parse(_controller.text);
-      ref.read(onboardingDataProvider.notifier).setIncome(income);
-
-      // Save to Firestore
-      final uid = FirebaseAuth.instance.currentUser?.uid ?? 'temp_user';
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'income': income}, SetOptions(merge: true));
-
-      if (mounted) {
-        ref.read(onboardingStepProvider.notifier).state++;
-      }
-    } catch (e) {
-      setState(() => _error = 'Failed to save income: $e');
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: GlassCard(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                height: 120,
-                width: 120,
-                decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(60),
-                ),
-                child: const Icon(
-                  Icons.attach_money,
-                  size: 60,
-                  color: Colors.green,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'What is your monthly income?',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F766E),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'This helps us create a personalized budget for you.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey[600],
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              TextFormField(
-                controller: _controller,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Monthly Income',
-                  prefixText: '\$',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey[300]!),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF0F766E), width: 2),
-                  ),
-                  errorText: _error,
-                ),
-                validator: (val) {
-                  if (val == null || val.isEmpty) {
-                    return 'Please enter your income';
-                  }
-                  final n = double.tryParse(val);
-                  if (n == null || n <= 0) {
-                    return 'Enter a valid amount';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: _loading ? null : _saveIncome,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F766E),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: _loading
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF0F766E), // Teal
+              Color(0xFF0D9488), // Deep Blue
+              Color(0xFF0C4A6E), // Darker Blue
+            ],
+            stops: [0.0, 0.5, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: GestureDetector(
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: Column(
+                children: [
+                  // Progress Bar
+                  const ProgressBar(step: 1, total: 5),
+                  
+                  const SizedBox(height: 40),
+                  
+                  // Header
+                  GlassCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.attach_money,
+                            size: 48,
+                            color: Colors.white.withValues(alpha: 0.9),
                           ),
-                        )
-                      : const Text(
-                          'Next',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                          const SizedBox(height: 16),
+                          Text(
+                            'What\'s your monthly income?',
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'System',
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'This helps us create a realistic budget plan',
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontFamily: 'System',
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 32),
+                  
+                  // Income Input
+                  GlassCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          children: [
+                            TextFormField(
+                              controller: _incomeController,
+                              keyboardType: TextInputType.number,
+                              onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+                              onEditingComplete: () => FocusScope.of(context).unfocus(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'System',
+                              ),
+                              decoration: InputDecoration(
+                                prefixText: '\$',
+                                prefixStyle: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                hintText: '0',
+                                hintStyle: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.3),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.3),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: const BorderSide(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                filled: true,
+                                fillColor: Colors.white.withValues(alpha: 0.1),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your income';
+                                }
+                                final income = double.tryParse(value);
+                                if (income == null || income <= 0) {
+                                  return 'Please enter a valid income amount';
+                                }
+                                return null;
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  const Spacer(),
+                  
+                  // Navigation Buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GlassCard(
+                          child: InkWell(
+                            onTap: () {
+                              // Go back to previous step
+                              ref.read(onboardingStepProvider.notifier).state--;
+                            },
+                            borderRadius: BorderRadius.circular(16),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.arrow_back,
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Back',
+                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      color: Colors.white.withValues(alpha: 0.8),
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: 'System',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: GlassCard(
+                          child: InkWell(
+                            onTap: () {
+                              if (_formKey.currentState!.validate()) {
+                                // Save income data
+                                final income = double.parse(_incomeController.text);
+                                ref.read(onboardingDataProvider.notifier).updateIncome(income);
+                                
+                                // Move to next step
+                                ref.read(onboardingStepProvider.notifier).state++;
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(16),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Next',
+                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: 'System',
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Icon(
+                                    Icons.arrow_forward,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

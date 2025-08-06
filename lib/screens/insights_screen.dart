@@ -82,7 +82,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                         'AI Insights',
                         style: TextStyle(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -96,7 +96,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                               'Smart financial recommendations',
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'SF Pro Text',
+                                fontFamily: 'System',
                               ),
                             ),
                           ],
@@ -174,14 +174,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             Text(
               title,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Colors.white.withValues(alpha: 0.7),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
           ],
@@ -198,14 +198,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             Text(
               title,
               style: const TextStyle(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
           ],
@@ -240,7 +240,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
-                    fontFamily: 'SF Pro Display',
+                    fontFamily: 'System',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -248,7 +248,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                   'Start using the app to receive personalized AI insights!',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -268,7 +268,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 16),
@@ -330,7 +330,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
-                            fontFamily: 'SF Pro Display',
+                            fontFamily: 'System',
                           ),
                         ),
                       ),
@@ -350,7 +350,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                     insight.description,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.8),
-                      fontFamily: 'SF Pro Text',
+                      fontFamily: 'System',
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -368,7 +368,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                             color: _getInsightColor(insight.type),
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            fontFamily: 'SF Pro Text',
+                            fontFamily: 'System',
                           ),
                         ),
                       ),
@@ -377,7 +377,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen>
                         _formatDate(insight.createdAt),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.6),
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ],

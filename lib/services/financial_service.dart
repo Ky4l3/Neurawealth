@@ -1,39 +1,33 @@
-// import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user_profile.dart';
+import '../models/bill.dart';
+import '../models/goal.dart';
+import '../models/analytics.dart';
+import 'package:flutter/material.dart';
 
-class FinancialService extends ChangeNotifier {
-  // final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+class FinancialService {
   UserProfile? _userProfile;
-  String? _aiInsight;
 
-  UserProfile? get userProfile => _userProfile;
-  String? get aiInsight => _aiInsight;
-
-  // Load user profile from Firestore
+  // Load user profile
   Future<void> loadUserProfile(String uid) async {
-    try {
-      // final doc = await _firestore.collection('users').doc(uid).get();
-      // if (doc.exists) {
-      //   _userProfile = UserProfile.fromMap(doc.data()!);
-      //   await _generateAIInsight();
-      //   notifyListeners();
-      // }
-    } catch (e) {
-      debugPrint('Error loading user profile: $e');
-    }
+    // This would typically load from a database or API
+    // For now, we'll create a mock profile
+    _userProfile = UserProfile(
+      uid: uid,
+      email: 'user@example.com',
+      name: 'John Doe',
+      monthlyIncome: 5000.0,
+      monthlyExpenses: 3000.0,
+      currentSavings: 10000.0,
+      createdAt: DateTime.now(),
+      lastUpdated: DateTime.now(),
+    );
   }
 
-  // Create or update user profile
+  // Save user profile
   Future<void> saveUserProfile(UserProfile profile) async {
-    try {
-      // await _firestore.collection('users').doc(profile.uid).set(profile.toMap());
-      _userProfile = profile;
-      // await _generateAIInsight();
-      notifyListeners();
-    } catch (e) {
-      debugPrint('Error saving user profile: $e');
-    }
+    _userProfile = profile;
+    // This would typically save to a database or API
   }
 
   // Update monthly income
@@ -46,87 +40,10 @@ class FinancialService extends ChangeNotifier {
         monthlyIncome: income,
         monthlyExpenses: _userProfile!.monthlyExpenses,
         currentSavings: _userProfile!.currentSavings,
-        goals: _userProfile!.goals,
-        bills: _userProfile!.bills,
         createdAt: _userProfile!.createdAt,
         lastUpdated: DateTime.now(),
-      );
-      await saveUserProfile(updatedProfile);
-    }
-  }
-
-  // Add financial goal
-  Future<void> addFinancialGoal(String uid, FinancialGoal goal) async {
-    if (_userProfile != null) {
-      final updatedGoals = List<FinancialGoal>.from(_userProfile!.goals)
-        ..add(goal);
-      final updatedProfile = UserProfile(
-        uid: _userProfile!.uid,
-        email: _userProfile!.email,
-        name: _userProfile!.name,
-        monthlyIncome: _userProfile!.monthlyIncome,
-        monthlyExpenses: _userProfile!.monthlyExpenses,
-        currentSavings: _userProfile!.currentSavings,
-        goals: updatedGoals,
-        bills: _userProfile!.bills,
-        createdAt: _userProfile!.createdAt,
-        lastUpdated: DateTime.now(),
-      );
-      await saveUserProfile(updatedProfile);
-    }
-  }
-
-  // Update financial goal progress
-  Future<void> updateFinancialGoal(String uid, String goalId, double amount) async {
-    if (_userProfile != null) {
-      final updatedGoals = _userProfile!.goals.map((goal) {
-        if (goal.id == goalId) {
-          return FinancialGoal(
-            id: goal.id,
-            name: goal.name,
-            description: goal.description,
-            targetAmount: goal.targetAmount,
-            currentAmount: goal.currentAmount + amount,
-            targetDate: goal.targetDate,
-            category: goal.category,
-            priority: goal.priority,
-          );
-        }
-        return goal;
-      }).toList();
-      
-      final updatedProfile = UserProfile(
-        uid: _userProfile!.uid,
-        email: _userProfile!.email,
-        name: _userProfile!.name,
-        monthlyIncome: _userProfile!.monthlyIncome,
-        monthlyExpenses: _userProfile!.monthlyExpenses,
-        currentSavings: _userProfile!.currentSavings,
-        goals: updatedGoals,
-        bills: _userProfile!.bills,
-        createdAt: _userProfile!.createdAt,
-        lastUpdated: DateTime.now(),
-      );
-      await saveUserProfile(updatedProfile);
-    }
-  }
-
-  // Add bill
-  Future<void> addBill(String uid, Bill bill) async {
-    if (_userProfile != null) {
-      final updatedBills = List<Bill>.from(_userProfile!.bills)
-        ..add(bill);
-      final updatedProfile = UserProfile(
-        uid: _userProfile!.uid,
-        email: _userProfile!.email,
-        name: _userProfile!.name,
-        monthlyIncome: _userProfile!.monthlyIncome,
-        monthlyExpenses: _userProfile!.monthlyExpenses,
-        currentSavings: _userProfile!.currentSavings,
-        goals: _userProfile!.goals,
-        bills: updatedBills,
-        createdAt: _userProfile!.createdAt,
-        lastUpdated: DateTime.now(),
+        isPremium: _userProfile!.isPremium,
+        hasCompletedOnboarding: _userProfile!.hasCompletedOnboarding,
       );
       await saveUserProfile(updatedProfile);
     }
@@ -135,60 +52,102 @@ class FinancialService extends ChangeNotifier {
   // Calculate net worth
   double get netWorth {
     if (_userProfile == null) return 0.0;
-    
-    final totalSavings = _userProfile!.goals.fold<double>(
-      0, (sum, goal) => sum + goal.currentAmount);
-    
-    return _userProfile!.currentSavings + totalSavings;
+    return _userProfile!.currentSavings;
   }
 
   // Calculate monthly balance
   double get monthlyBalance {
     if (_userProfile == null) return 0.0;
-    
     return _userProfile!.monthlyIncome - _userProfile!.monthlyExpenses;
   }
 
-  // Get upcoming bills
-  List<Bill> get upcomingBills {
-    if (_userProfile == null) return [];
-    
-    final now = DateTime.now();
-    return _userProfile!.bills
-        .where((bill) => bill.dueDate.isAfter(now) && !bill.isPaid)
-        .toList()
-      ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+  // Calculate savings rate
+  double get savingsRate {
+    if (_userProfile == null || _userProfile!.monthlyIncome == 0) return 0.0;
+    return (monthlyBalance / _userProfile!.monthlyIncome) * 100;
   }
 
-  // Get overdue bills
-  List<Bill> get overdueBills {
-    if (_userProfile == null) return [];
-    
-    final now = DateTime.now();
-    return _userProfile!.bills
-        .where((bill) => bill.dueDate.isBefore(now) && !bill.isPaid)
-        .toList();
+  // Get monthly income
+  double get monthlyIncome {
+    return _userProfile?.monthlyIncome ?? 0.0;
   }
 
-  // Mock data for now
-  Map<String, dynamic> get mockFinancialData => {
-    'income': 5000,
-    'expenses': 3000,
-    'savings': 2000,
-    'goals': [
-      {'name': 'Emergency Fund', 'target': 10000, 'current': 5000},
-      {'name': 'Vacation', 'target': 5000, 'current': 2000},
-    ]
-  };
-
-  // Mock methods
-  Future<Map<String, dynamic>> getFinancialData(String userId) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    return mockFinancialData;
+  // Get monthly expenses
+  double get monthlyExpenses {
+    return _userProfile?.monthlyExpenses ?? 0.0;
   }
 
-  Future<void> updateFinancialData(String userId, Map<String, dynamic> data) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    // Mock implementation
+  // Get current savings
+  double get currentSavings {
+    return _userProfile?.currentSavings ?? 0.0;
   }
-} 
+
+  // Generate analytics
+  Analytics generateAnalytics() {
+    if (_userProfile == null) {
+      return Analytics(
+        id: 'default',
+        netWorth: 0.0,
+        monthlyBalance: 0.0,
+        totalIncome: 0.0,
+        totalExpenses: 0.0,
+        totalSavings: 0.0,
+        spendingBreakdown: [],
+        createdAt: DateTime.now(),
+        lastUpdated: DateTime.now(),
+      );
+    }
+
+    return Analytics(
+      id: _userProfile!.uid,
+      netWorth: netWorth,
+      monthlyBalance: monthlyBalance,
+      totalIncome: _userProfile!.monthlyIncome,
+      totalExpenses: _userProfile!.monthlyExpenses,
+      totalSavings: _userProfile!.currentSavings,
+      spendingBreakdown: [
+        // Mock spending breakdown
+        SpendingCategory(
+          name: 'Housing',
+          amount: _userProfile!.monthlyExpenses * 0.4,
+          color: const Color(0xFF4CAF50),
+          percentage: 40.0,
+        ),
+        SpendingCategory(
+          name: 'Transportation',
+          amount: _userProfile!.monthlyExpenses * 0.2,
+          color: const Color(0xFF2196F3),
+          percentage: 20.0,
+        ),
+        SpendingCategory(
+          name: 'Food',
+          amount: _userProfile!.monthlyExpenses * 0.15,
+          color: const Color(0xFFFF9800),
+          percentage: 15.0,
+        ),
+        SpendingCategory(
+          name: 'Entertainment',
+          amount: _userProfile!.monthlyExpenses * 0.1,
+          color: const Color(0xFF9C27B0),
+          percentage: 10.0,
+        ),
+        SpendingCategory(
+          name: 'Other',
+          amount: _userProfile!.monthlyExpenses * 0.15,
+          color: const Color(0xFF607D8B),
+          percentage: 15.0,
+        ),
+      ],
+      createdAt: DateTime.now(),
+      lastUpdated: DateTime.now(),
+    );
+  }
+
+  // Get user profile
+  UserProfile? get userProfile => _userProfile;
+}
+
+// Riverpod provider
+final financialServiceProvider = Provider<FinancialService>((ref) {
+  return FinancialService();
+}); 

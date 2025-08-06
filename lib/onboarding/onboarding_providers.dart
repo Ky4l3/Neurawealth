@@ -3,8 +3,7 @@ import '../models/bill.dart';
 import '../models/category.dart';
 import '../models/goal.dart';
 
-final onboardingStepProvider = StateProvider<int>((ref) => 0);
-
+// Onboarding data model
 class OnboardingData {
   final double? income;
   final List<Bill> bills;
@@ -31,24 +30,58 @@ class OnboardingData {
       goals: goals ?? this.goals,
     );
   }
-
-  Map<String, dynamic> toMap() => {
-    'income': income,
-    'bills': bills.map((b) => b.toMap()).toList(),
-    'categories': categories.map((c) => c.toMap()).toList(),
-    'goals': goals.map((g) => g.toMap()).toList(),
-  };
 }
+
+// Step provider
+final onboardingStepProvider = StateProvider<int>((ref) => 0);
+
+// Data provider
+final onboardingDataProvider = StateNotifierProvider<OnboardingDataNotifier, OnboardingData>((ref) {
+  return OnboardingDataNotifier();
+});
 
 class OnboardingDataNotifier extends StateNotifier<OnboardingData> {
   OnboardingDataNotifier() : super(OnboardingData());
 
-  void setIncome(double income) => state = state.copyWith(income: income);
-  void setBills(List<Bill> bills) => state = state.copyWith(bills: bills);
-  void setCategories(List<Category> categories) => state = state.copyWith(categories: categories);
-  void setGoals(List<Goal> goals) => state = state.copyWith(goals: goals);
-}
+  void updateIncome(double income) {
+    state = state.copyWith(income: income);
+  }
 
-final onboardingDataProvider = StateNotifierProvider<OnboardingDataNotifier, OnboardingData>((ref) {
-  return OnboardingDataNotifier();
-});
+  void addBill(Bill bill) {
+    state = state.copyWith(bills: [...state.bills, bill]);
+  }
+
+  void removeBill(String billId) {
+    state = state.copyWith(
+      bills: state.bills.where((bill) => bill.id != billId).toList(),
+    );
+  }
+
+  void addCategory(Category category) {
+    state = state.copyWith(categories: [...state.categories, category]);
+  }
+
+  void removeCategory(String categoryId) {
+    state = state.copyWith(
+      categories: state.categories.where((category) => category.id != categoryId).toList(),
+    );
+  }
+
+  void addGoal(Goal goal) {
+    state = state.copyWith(goals: [...state.goals, goal]);
+  }
+
+  void removeGoal(String goalId) {
+    state = state.copyWith(
+      goals: state.goals.where((goal) => goal.id != goalId).toList(),
+    );
+  }
+
+  void update(OnboardingData Function(OnboardingData) updater) {
+    state = updater(state);
+  }
+
+  void reset() {
+    state = OnboardingData();
+  }
+}

@@ -83,7 +83,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                         'Analytics',
                         style: TextStyle(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -97,7 +97,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                               'Financial reports & insights',
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'SF Pro Text',
+                                fontFamily: 'System',
                               ),
                             ),
                           ],
@@ -154,7 +154,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               const SizedBox(height: 16),
@@ -234,14 +234,14 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           Text(
             title,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Colors.white.withValues(alpha: 0.7),
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
           ),
         ],
@@ -260,7 +260,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 16),
@@ -275,14 +275,14 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: rate >= 20 ? Colors.green : Colors.orange,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                         ),
                       ),
                       Text(
                         'of your income',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.7),
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ],
@@ -299,7 +299,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                         _getSavingsRateMessage(rate),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                         textAlign: TextAlign.right,
                       ),
@@ -351,7 +351,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
           color: color,
           fontSize: 12,
           fontWeight: FontWeight.bold,
-          fontFamily: 'SF Pro Text',
+          fontFamily: 'System',
         ),
       ),
     );
@@ -378,7 +378,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 16),
@@ -417,7 +417,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
               category.name,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
           ),
@@ -426,7 +426,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(width: 8),
@@ -434,7 +434,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
             '${category.percentage.toStringAsFixed(1)}%',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Colors.white.withValues(alpha: 0.7),
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
           ),
         ],
@@ -453,7 +453,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 16),
@@ -500,7 +500,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
-                    fontFamily: 'SF Pro Display',
+                    fontFamily: 'System',
                   ),
                 ),
               ),
@@ -520,7 +520,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                     color: goal.isOnTrack ? Colors.green : goal.isBehind ? Colors.red : Colors.orange,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                 ),
               ),
@@ -534,14 +534,14 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               Text(
                 ' / \$${goal.targetAmount.toStringAsFixed(0)}',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Colors.white.withValues(alpha: 0.7),
-                  fontFamily: 'SF Pro Text',
+                  fontFamily: 'System',
                 ),
               ),
               const Spacer(),
@@ -550,7 +550,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
             ],
@@ -572,7 +572,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
             '${goal.daysRemaining} days remaining',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Colors.white.withValues(alpha: 0.6),
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
           ),
         ],

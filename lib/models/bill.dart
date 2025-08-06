@@ -6,10 +6,11 @@ class Bill {
   final double amount;
   final DateTime dueDate;
   final String category;
-  final bool isRecurring;
   final bool isPaid;
-  final String? description;
+  final String frequency;
+  final String notes;
   final DateTime createdAt;
+  final DateTime? paidAt;
 
   Bill({
     required this.id,
@@ -17,15 +18,33 @@ class Bill {
     required this.amount,
     required this.dueDate,
     required this.category,
-    required this.isRecurring,
-    this.isPaid = false,
-    this.description,
+    required this.isPaid,
+    required this.frequency,
+    required this.notes,
     required this.createdAt,
+    this.paidAt,
   });
 
-  bool get isOverdue => dueDate.isBefore(DateTime.now()) && !isPaid;
-  bool get isDueSoon => dueDate.difference(DateTime.now()).inDays <= 3 && !isPaid;
-  int get daysUntilDue => dueDate.difference(DateTime.now()).inDays;
+  factory Bill.fromMap(Map<String, dynamic> map) {
+    return Bill(
+      id: map['id'] ?? '',
+      name: map['name'] ?? '',
+      amount: (map['amount'] ?? 0.0).toDouble(),
+      dueDate: map['dueDate'] is Timestamp 
+          ? (map['dueDate'] as Timestamp).toDate()
+          : DateTime.now(),
+      category: map['category'] ?? '',
+      isPaid: map['isPaid'] ?? false,
+      frequency: map['frequency'] ?? 'monthly',
+      notes: map['notes'] ?? '',
+      createdAt: map['createdAt'] is Timestamp 
+          ? (map['createdAt'] as Timestamp).toDate()
+          : DateTime.now(),
+      paidAt: map['paidAt'] is Timestamp 
+          ? (map['paidAt'] as Timestamp).toDate()
+          : null,
+    );
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -34,25 +53,32 @@ class Bill {
       'amount': amount,
       'dueDate': Timestamp.fromDate(dueDate),
       'category': category,
-      'isRecurring': isRecurring,
       'isPaid': isPaid,
-      'description': description,
+      'frequency': frequency,
+      'notes': notes,
       'createdAt': Timestamp.fromDate(createdAt),
+      'paidAt': paidAt != null ? Timestamp.fromDate(paidAt!) : null,
     };
   }
 
-  factory Bill.fromMap(Map<String, dynamic> map) {
-    return Bill(
-      id: map['id'] ?? '',
-      name: map['name'] ?? '',
-      amount: (map['amount'] ?? 0).toDouble(),
-      dueDate: (map['dueDate'] as Timestamp).toDate(),
-      category: map['category'] ?? '',
-      isRecurring: map['isRecurring'] ?? false,
-      isPaid: map['isPaid'] ?? false,
-      description: map['description'],
-      createdAt: (map['createdAt'] as Timestamp).toDate(),
-    );
+  // Computed properties
+  bool get isOverdue {
+    return !isPaid && dueDate.isBefore(DateTime.now());
+  }
+
+  bool get isDueSoon {
+    final now = DateTime.now();
+    final threeDaysFromNow = now.add(const Duration(days: 3));
+    return !isPaid && dueDate.isBefore(threeDaysFromNow) && dueDate.isAfter(now);
+  }
+
+  bool get isRecurring {
+    return frequency != 'one-time';
+  }
+
+  int get daysUntilDue {
+    final now = DateTime.now();
+    return dueDate.difference(now).inDays;
   }
 
   Bill copyWith({
@@ -61,10 +87,11 @@ class Bill {
     double? amount,
     DateTime? dueDate,
     String? category,
-    bool? isRecurring,
     bool? isPaid,
-    String? description,
+    String? frequency,
+    String? notes,
     DateTime? createdAt,
+    DateTime? paidAt,
   }) {
     return Bill(
       id: id ?? this.id,
@@ -72,10 +99,11 @@ class Bill {
       amount: amount ?? this.amount,
       dueDate: dueDate ?? this.dueDate,
       category: category ?? this.category,
-      isRecurring: isRecurring ?? this.isRecurring,
       isPaid: isPaid ?? this.isPaid,
-      description: description ?? this.description,
+      frequency: frequency ?? this.frequency,
+      notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
+      paidAt: paidAt ?? this.paidAt,
     );
   }
 }

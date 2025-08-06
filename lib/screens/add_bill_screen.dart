@@ -94,11 +94,10 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
         name: _nameController.text.trim(),
         amount: double.parse(_amountController.text),
         dueDate: _dueDate,
-        category: _categoryController.text.trim(),
-        isRecurring: _isRecurring,
-        description: _descriptionController.text.trim().isEmpty 
-            ? null 
-            : _descriptionController.text.trim(),
+        category: _categoryController.text.trim().isEmpty ? 'Other' : _categoryController.text.trim(),
+        isPaid: false,
+        frequency: _isRecurring ? 'monthly' : 'one-time',
+        notes: _descriptionController.text.trim(),
         createdAt: DateTime.now(),
       );
 
@@ -145,74 +144,81 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             opacity: _fadeAnimation,
             child: SlideTransition(
               position: _slideAnimation,
-              child: CustomScrollView(
-                slivers: [
-                  SliverAppBar(
-                    expandedHeight: 120,
-                    floating: false,
-                    pinned: true,
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    leading: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                    flexibleSpace: FlexibleSpaceBar(
-                      title: const Text(
-                        'Add New Bill',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontFamily: 'SF Pro Display',
-                          fontWeight: FontWeight.bold,
-                        ),
+              child: GestureDetector(
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: CustomScrollView(
+                  slivers: [
+                    SliverAppBar(
+                      expandedHeight: 120,
+                      floating: false,
+                      pinned: true,
+                      backgroundColor: Colors.transparent,
+                      elevation: 0,
+                      leading: IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
-                      background: Container(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Track your recurring payments',
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'SF Pro Text',
+                      flexibleSpace: FlexibleSpaceBar(
+                        title: const Text(
+                          'Add New Bill',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'System',
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        background: Container(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Track your recurring payments',
+                                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  fontFamily: 'System',
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildSubscriptionWarning(isPremium),
-                            const SizedBox(height: 24),
-                            _buildNameField(),
-                            const SizedBox(height: 24),
-                            _buildAmountField(),
-                            const SizedBox(height: 24),
-                            _buildCategoryField(),
-                            const SizedBox(height: 24),
-                            _buildDueDateField(),
-                            const SizedBox(height: 24),
-                            _buildRecurringField(),
-                            const SizedBox(height: 24),
-                            _buildDescriptionField(),
-                            const SizedBox(height: 32),
-                            _buildSaveButton(remainingBills),
-                          ],
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildSubscriptionWarning(isPremium),
+                              const SizedBox(height: 24),
+                              _buildNameField(),
+                              const SizedBox(height: 24),
+                              _buildAmountField(),
+                              const SizedBox(height: 24),
+                              _buildCategoryField(),
+                              const SizedBox(height: 24),
+                              _buildDueDateField(),
+                              const SizedBox(height: 24),
+                              _buildRecurringField(),
+                              const SizedBox(height: 24),
+                              _buildDescriptionField(),
+                              const SizedBox(height: 32),
+                              remainingBills.when(
+                                data: (count) => _buildSaveButton(count),
+                                loading: () => const CircularProgressIndicator(),
+                                error: (_, __) => const Text('Error loading remaining bills'),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -241,7 +247,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
                         'Free users can track up to 10 bills. Upgrade for unlimited bills!',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ),
@@ -265,21 +271,23 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _nameController,
+            onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+            onEditingComplete: () => FocusScope.of(context).unfocus(),
             style: const TextStyle(
               color: Colors.white,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
             decoration: InputDecoration(
               hintText: 'e.g., Netflix Subscription',
               hintStyle: TextStyle(
                 color: Colors.white.withValues(alpha: 0.5),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.1),
@@ -328,27 +336,29 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _amountController,
             keyboardType: TextInputType.number,
+            onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+            onEditingComplete: () => FocusScope.of(context).unfocus(),
             style: const TextStyle(
               color: Colors.white,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
             decoration: InputDecoration(
               hintText: '0.00',
               hintStyle: TextStyle(
                 color: Colors.white.withValues(alpha: 0.5),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
               prefixText: '\$ ',
               prefixStyle: const TextStyle(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.1),
@@ -398,7 +408,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
@@ -406,14 +416,14 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             value: _categoryController.text.isEmpty ? null : _categoryController.text,
             style: const TextStyle(
               color: Colors.white,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
             dropdownColor: const Color(0xFF0F766E),
             decoration: InputDecoration(
               hintText: 'Select a category',
               hintStyle: TextStyle(
                 color: Colors.white.withValues(alpha: 0.5),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.1),
@@ -444,7 +454,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
                   category,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                 ),
               );
@@ -478,7 +488,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
@@ -505,7 +515,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
                     '${_dueDate.month}/${_dueDate.day}/${_dueDate.year}',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontFamily: 'SF Pro Text',
+                      fontFamily: 'System',
                     ),
                   ),
                 ],
@@ -527,7 +537,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
@@ -536,7 +546,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
               'This is a recurring bill',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
             value: _isRecurring,
@@ -564,22 +574,24 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _descriptionController,
             maxLines: 3,
+            onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+            onEditingComplete: () => FocusScope.of(context).unfocus(),
             style: const TextStyle(
               color: Colors.white,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
             decoration: InputDecoration(
               hintText: 'Add any additional notes about this bill...',
               hintStyle: TextStyle(
                 color: Colors.white.withValues(alpha: 0.5),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.1),
@@ -637,7 +649,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
                       'Add Bill',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontFamily: 'SF Pro Display',
+                        fontFamily: 'System',
                       ),
                     ),
             ),
@@ -656,7 +668,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
-                    fontFamily: 'SF Pro Display',
+                    fontFamily: 'System',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -664,7 +676,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
                   'Free users can track up to 10 bills. Upgrade to Premium for unlimited bills!',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -689,7 +701,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen>
                       'Upgrade to Premium',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontFamily: 'SF Pro Display',
+                        fontFamily: 'System',
                       ),
                     ),
                   ),

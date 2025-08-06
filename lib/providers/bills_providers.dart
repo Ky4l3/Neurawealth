@@ -1,107 +1,95 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../models/bill.dart';
 
-// Provider for user subscription status (reused from pots)
+// Mock user subscription status
 final userSubscriptionProvider = FutureProvider<bool>((ref) async {
-  try {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return false;
-
-    final doc = await FirebaseFirestore.instance
-        .collection('user_profiles')
-        .doc(uid)
-        .get();
-
-    if (doc.exists && doc.data()!.containsKey('subscription')) {
-      return doc.data()!['subscription'] == 'premium';
-    }
-    return false;
-  } catch (e) {
-    return false;
-  }
+  await Future.delayed(const Duration(seconds: 1));
+  return false; // Free user
 });
 
-// Provider for bills data
+// Mock bills data
 final billsProvider = FutureProvider<List<Bill>>((ref) async {
-  try {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return [];
-
-    final doc = await FirebaseFirestore.instance
-        .collection('user_profiles')
-        .doc(uid)
-        .get();
-
-    if (doc.exists && doc.data()!.containsKey('bills')) {
-      final billsData = doc.data()!['bills'] as List<dynamic>;
-      return billsData.map((billData) => Bill.fromMap(billData as Map<String, dynamic>)).toList();
-    }
-    return [];
-  } catch (e) {
-    return [];
-  }
-});
-
-// Provider for bill limit based on subscription
-final billLimitProvider = Provider<int>((ref) {
-  final subscriptionAsync = ref.watch(userSubscriptionProvider);
-  return subscriptionAsync.when(
-    data: (isPremium) => isPremium ? 999 : 10, // Free: 10 bills, Premium: unlimited
-    loading: () => 10,
-    error: (_, __) => 10,
-  );
-});
-
-// Provider for remaining bill slots
-final remainingBillsProvider = Provider<int>((ref) {
-  final billsAsync = ref.watch(billsProvider);
-  final limit = ref.watch(billLimitProvider);
+  // Simulate network delay
+  await Future.delayed(const Duration(seconds: 1));
   
-  return billsAsync.when(
-    data: (bills) => (limit - bills.length).clamp(0, limit),
-    loading: () => limit,
-    error: (_, __) => limit,
-  );
+  return [
+    Bill(
+      id: '1',
+      name: 'Rent',
+      amount: 1200.0,
+      dueDate: DateTime.now().add(const Duration(days: 5)),
+      category: 'Housing',
+      isPaid: false,
+      frequency: 'monthly',
+      notes: 'Monthly rent payment',
+      createdAt: DateTime.now().subtract(const Duration(days: 30)),
+    ),
+    Bill(
+      id: '2',
+      name: 'Electricity',
+      amount: 150.0,
+      dueDate: DateTime.now().add(const Duration(days: 12)),
+      category: 'Utilities',
+      isPaid: false,
+      frequency: 'monthly',
+      notes: 'Electricity bill',
+      createdAt: DateTime.now().subtract(const Duration(days: 15)),
+    ),
+    Bill(
+      id: '3',
+      name: 'Netflix',
+      amount: 15.99,
+      dueDate: DateTime.now().add(const Duration(days: 8)),
+      category: 'Entertainment',
+      isPaid: true,
+      frequency: 'monthly',
+      notes: 'Streaming subscription',
+      createdAt: DateTime.now().subtract(const Duration(days: 20)),
+    ),
+  ];
 });
 
-// Provider for bills due this month
-final billsDueThisMonthProvider = FutureProvider<List<Bill>>((ref) async {
-  final billsAsync = ref.watch(billsProvider);
-  return billsAsync.when(
-    data: (bills) {
-      final now = DateTime.now();
-      final startOfMonth = DateTime(now.year, now.month, 1);
-      final endOfMonth = DateTime(now.year, now.month + 1, 0);
-      
-      return bills.where((bill) {
-        return bill.dueDate.isAfter(startOfMonth.subtract(const Duration(days: 1))) &&
-               bill.dueDate.isBefore(endOfMonth.add(const Duration(days: 1)));
-      }).toList();
-    },
-    loading: () => [],
-    error: (_, __) => [],
-  );
-});
-
-// Provider for overdue bills
+// Overdue bills provider
 final overdueBillsProvider = FutureProvider<List<Bill>>((ref) async {
   final billsAsync = ref.watch(billsProvider);
   return billsAsync.when(
-    data: (bills) => bills.where((bill) => bill.isOverdue).toList(),
+    data: (bills) => bills.where((bill) => 
+      bill.dueDate.isBefore(DateTime.now()) && !bill.isPaid
+    ).toList(),
     loading: () => [],
     error: (_, __) => [],
   );
 });
 
-// Provider for bills due soon (within 3 days)
+// Bills due soon provider
 final billsDueSoonProvider = FutureProvider<List<Bill>>((ref) async {
   final billsAsync = ref.watch(billsProvider);
   return billsAsync.when(
-    data: (bills) => bills.where((bill) => bill.isDueSoon).toList(),
+    data: (bills) => bills.where((bill) {
+      final daysUntilDue = bill.dueDate.difference(DateTime.now()).inDays;
+      return daysUntilDue <= 3 && daysUntilDue >= 0 && !bill.isPaid;
+    }).toList(),
     loading: () => [],
     error: (_, __) => [],
+  );
+});
+
+// Remaining bills provider
+final remainingBillsProvider = FutureProvider<int>((ref) async {
+  final billsAsync = ref.watch(billsProvider);
+  final subscriptionAsync = ref.watch(userSubscriptionProvider);
+  
+  return billsAsync.when(
+    data: (bills) => subscriptionAsync.when(
+      data: (isPremium) {
+        final limit = isPremium ? 999 : 10; // Free: 10 bills, Premium: unlimited
+        return (limit - bills.length).clamp(0, limit);
+      },
+      loading: () => 10,
+      error: (_, __) => 10,
+    ),
+    loading: () => 10,
+    error: (_, __) => 10,
   );
 });
 
@@ -112,42 +100,44 @@ class BillsNotifier extends StateNotifier<AsyncValue<List<Bill>>> {
   Future<void> loadBills() async {
     state = const AsyncValue.loading();
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) {
-        state = const AsyncValue.data([]);
-        return;
-      }
-
-      final doc = await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .get();
-
-      if (doc.exists && doc.data()!.containsKey('bills')) {
-        final billsData = doc.data()!['bills'] as List<dynamic>;
-        final bills = billsData.map((billData) => Bill.fromMap(billData as Map<String, dynamic>)).toList();
-        state = AsyncValue.data(bills);
-      } else {
-        state = const AsyncValue.data([]);
-      }
+      // Simulate loading from local storage
+      await Future.delayed(const Duration(seconds: 1));
+      final bills = [
+        Bill(
+          id: '1',
+          name: 'Rent',
+          amount: 1200.0,
+          dueDate: DateTime.now().add(const Duration(days: 5)),
+          category: 'Housing',
+          isPaid: false,
+          frequency: 'monthly',
+          notes: 'Monthly rent payment',
+          createdAt: DateTime.now().subtract(const Duration(days: 30)),
+        ),
+        Bill(
+          id: '2',
+          name: 'Electricity',
+          amount: 150.0,
+          dueDate: DateTime.now().add(const Duration(days: 12)),
+          category: 'Utilities',
+          isPaid: false,
+          frequency: 'monthly',
+          notes: 'Electricity bill',
+          createdAt: DateTime.now().subtract(const Duration(days: 15)),
+        ),
+      ];
+      state = AsyncValue.data(bills);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
     }
   }
 
   Future<void> addBill(Bill bill) async {
+    state = const AsyncValue.loading();
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-
+      await Future.delayed(const Duration(milliseconds: 500));
       final currentBills = state.value ?? [];
       final updatedBills = [...currentBills, bill];
-      
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'bills': updatedBills.map((b) => b.toMap()).toList()}, SetOptions(merge: true));
-
       state = AsyncValue.data(updatedBills);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -155,18 +145,11 @@ class BillsNotifier extends StateNotifier<AsyncValue<List<Bill>>> {
   }
 
   Future<void> updateBill(Bill bill) async {
+    state = const AsyncValue.loading();
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-
+      await Future.delayed(const Duration(milliseconds: 500));
       final currentBills = state.value ?? [];
       final updatedBills = currentBills.map((b) => b.id == bill.id ? bill : b).toList();
-      
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'bills': updatedBills.map((b) => b.toMap()).toList()}, SetOptions(merge: true));
-
       state = AsyncValue.data(updatedBills);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -174,18 +157,11 @@ class BillsNotifier extends StateNotifier<AsyncValue<List<Bill>>> {
   }
 
   Future<void> deleteBill(String billId) async {
+    state = const AsyncValue.loading();
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-
+      await Future.delayed(const Duration(milliseconds: 500));
       final currentBills = state.value ?? [];
       final updatedBills = currentBills.where((b) => b.id != billId).toList();
-      
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'bills': updatedBills.map((b) => b.toMap()).toList()}, SetOptions(merge: true));
-
       state = AsyncValue.data(updatedBills);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -193,10 +169,9 @@ class BillsNotifier extends StateNotifier<AsyncValue<List<Bill>>> {
   }
 
   Future<void> markBillAsPaid(String billId) async {
+    state = const AsyncValue.loading();
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-
+      await Future.delayed(const Duration(milliseconds: 500));
       final currentBills = state.value ?? [];
       final updatedBills = currentBills.map((bill) {
         if (bill.id == billId) {
@@ -204,12 +179,6 @@ class BillsNotifier extends StateNotifier<AsyncValue<List<Bill>>> {
         }
         return bill;
       }).toList();
-      
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'bills': updatedBills.map((b) => b.toMap()).toList()}, SetOptions(merge: true));
-
       state = AsyncValue.data(updatedBills);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -217,6 +186,7 @@ class BillsNotifier extends StateNotifier<AsyncValue<List<Bill>>> {
   }
 }
 
+// Provider for bills state management
 final billsNotifierProvider = StateNotifierProvider<BillsNotifier, AsyncValue<List<Bill>>>((ref) {
   return BillsNotifier();
 }); 

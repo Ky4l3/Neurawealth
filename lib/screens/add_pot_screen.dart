@@ -65,6 +65,15 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
     super.dispose();
   }
 
+  Color _parseColor(String colorString) {
+    // Remove the # if present
+    final hex = colorString.startsWith('#') ? colorString.substring(1) : colorString;
+    // Parse the hex string to an integer
+    final colorValue = int.parse(hex, radix: 16);
+    // Add alpha channel if not present
+    return Color(colorValue | 0xFF000000);
+  }
+
   Future<void> _selectDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -88,14 +97,12 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
       final pot = Pot(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
-        color: _selectedColor,
+        color: _parseColor(_selectedColor),
         targetAmount: double.parse(_targetController.text),
         currentAmount: 0.0,
         createdAt: DateTime.now(),
         targetDate: _targetDate,
-        description: _descriptionController.text.trim().isEmpty 
-            ? null 
-            : _descriptionController.text.trim(),
+        description: _descriptionController.text.trim(),
       );
 
       await ref.read(potsNotifierProvider.notifier).addPot(pot);
@@ -141,72 +148,75 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
             opacity: _fadeAnimation,
             child: SlideTransition(
               position: _slideAnimation,
-              child: CustomScrollView(
-                slivers: [
-                  SliverAppBar(
-                    expandedHeight: 120,
-                    floating: false,
-                    pinned: true,
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    leading: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                    flexibleSpace: FlexibleSpaceBar(
-                      title: const Text(
-                        'Create New Pot',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontFamily: 'SF Pro Display',
-                          fontWeight: FontWeight.bold,
-                        ),
+              child: GestureDetector(
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: CustomScrollView(
+                  slivers: [
+                    SliverAppBar(
+                      expandedHeight: 120,
+                      floating: false,
+                      pinned: true,
+                      backgroundColor: Colors.transparent,
+                      elevation: 0,
+                      leading: IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
-                      background: Container(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Set up your savings goal',
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'SF Pro Text',
+                      flexibleSpace: FlexibleSpaceBar(
+                        title: const Text(
+                          'Create New Pot',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'System',
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        background: Container(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Set up your savings goal',
+                                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                  color: Colors.white.withOpacity(0.8),
+                                  fontFamily: 'System',
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildSubscriptionWarning(isPremium),
-                            const SizedBox(height: 24),
-                            _buildNameField(),
-                            const SizedBox(height: 24),
-                            _buildTargetAmountField(),
-                            const SizedBox(height: 24),
-                            _buildColorPicker(),
-                            const SizedBox(height: 24),
-                            _buildTargetDateField(),
-                            const SizedBox(height: 24),
-                            _buildDescriptionField(),
-                            const SizedBox(height: 32),
-                            _buildSaveButton(remainingPots),
-                          ],
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildSubscriptionWarning(isPremium),
+                              const SizedBox(height: 24),
+                              _buildNameField(),
+                              const SizedBox(height: 24),
+                              _buildTargetAmountField(),
+                              const SizedBox(height: 24),
+                              _buildColorPicker(),
+                              const SizedBox(height: 24),
+                              _buildTargetDateField(),
+                              const SizedBox(height: 24),
+                              _buildDescriptionField(),
+                              const SizedBox(height: 32),
+                              _buildSaveButton(remainingPots),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -222,9 +232,9 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.2),
+                  color: Colors.amber.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                  border: Border.all(color: Colors.amber.withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
@@ -235,7 +245,7 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
                         'Free users can create up to 3 pots. Upgrade for unlimited pots!',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ),
@@ -259,34 +269,36 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _nameController,
+            onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+            onEditingComplete: () => FocusScope.of(context).unfocus(),
             style: const TextStyle(
               color: Colors.white,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
             decoration: InputDecoration(
               hintText: 'e.g., Vacation Fund',
               hintStyle: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
-                fontFamily: 'SF Pro Text',
+                color: Colors.white.withOpacity(0.5),
+                fontFamily: 'System',
               ),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.1),
+              fillColor: Colors.white.withOpacity(0.1),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
@@ -322,40 +334,42 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _targetController,
             keyboardType: TextInputType.number,
+            onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+            onEditingComplete: () => FocusScope.of(context).unfocus(),
             style: const TextStyle(
               color: Colors.white,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
             decoration: InputDecoration(
               hintText: '0.00',
               hintStyle: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
-                fontFamily: 'SF Pro Text',
+                color: Colors.white.withOpacity(0.5),
+                fontFamily: 'System',
               ),
               prefixText: '\$ ',
               prefixStyle: const TextStyle(
                 color: Colors.white,
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.1),
+              fillColor: Colors.white.withOpacity(0.1),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
@@ -392,7 +406,7 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 16),
@@ -420,7 +434,7 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: Colors.white.withValues(alpha: 0.3),
+                              color: Colors.white.withOpacity(0.3),
                               blurRadius: 8,
                               spreadRadius: 2,
                             ),
@@ -453,7 +467,7 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
@@ -462,10 +476,10 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: Colors.white.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                 ),
               ),
               child: Row(
@@ -483,8 +497,8 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
                     style: TextStyle(
                       color: _targetDate != null
                           ? Colors.white
-                          : Colors.white.withValues(alpha: 0.5),
-                      fontFamily: 'SF Pro Text',
+                          : Colors.white.withOpacity(0.5),
+                      fontFamily: 'System',
                     ),
                   ),
                 ],
@@ -506,35 +520,37 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _descriptionController,
             maxLines: 3,
+            onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+            onEditingComplete: () => FocusScope.of(context).unfocus(),
             style: const TextStyle(
               color: Colors.white,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
             decoration: InputDecoration(
               hintText: 'Add a description for your savings goal...',
               hintStyle: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
-                fontFamily: 'SF Pro Text',
+                color: Colors.white.withOpacity(0.5),
+                fontFamily: 'System',
               ),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.1),
+              fillColor: Colors.white.withOpacity(0.1),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
@@ -579,7 +595,7 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
                         'Create Pot',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                         ),
                       ),
               ),
@@ -598,15 +614,15 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Free users can create up to 3 pots. Upgrade to Premium for unlimited pots!',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontFamily: 'SF Pro Text',
+                      color: Colors.white.withOpacity(0.8),
+                      fontFamily: 'System',
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -631,7 +647,7 @@ class _AddPotScreenState extends ConsumerState<AddPotScreen>
                         'Upgrade to Premium',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                         ),
                       ),
                     ),

@@ -139,7 +139,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                         'Bills & Subscriptions',
                         style: TextStyle(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -153,7 +153,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                               'Track your recurring payments',
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'SF Pro Text',
+                                fontFamily: 'System',
                               ),
                             ),
                           ],
@@ -223,7 +223,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                         'Free users can track up to 10 bills. Upgrade for unlimited bills!',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ),
@@ -259,7 +259,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                             '${bills.length} overdue bill${bills.length == 1 ? '' : 's'}',
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Colors.white,
-                              fontFamily: 'SF Pro Text',
+                              fontFamily: 'System',
                             ),
                           ),
                         ),
@@ -292,7 +292,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                             '${bills.length} bill${bills.length == 1 ? '' : 's'} due soon',
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Colors.white,
-                              fontFamily: 'SF Pro Text',
+                              fontFamily: 'System',
                             ),
                           ),
                         ),
@@ -327,7 +327,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           IconButton(
@@ -361,7 +361,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.7),
-                                fontFamily: 'SF Pro Text',
+                                fontFamily: 'System',
                               ),
                             ),
                           ),
@@ -405,7 +405,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                                   ? Colors.white 
                                   : Colors.white.withValues(alpha: 0.3),
                               fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                              fontFamily: 'SF Pro Text',
+                              fontFamily: 'System',
                             ),
                           ),
                         ),
@@ -473,7 +473,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
-                    fontFamily: 'SF Pro Display',
+                    fontFamily: 'System',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -481,7 +481,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                   'Add your first bill to start tracking your recurring payments!',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -501,7 +501,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 16),
@@ -565,7 +565,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
-                            fontFamily: 'SF Pro Display',
+                            fontFamily: 'System',
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -594,7 +594,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -610,7 +610,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                         'Due ${_formatDate(bill.dueDate)}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.7),
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                       if (bill.isRecurring) ...[
@@ -625,7 +625,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                           'Recurring',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.7),
-                            fontFamily: 'SF Pro Text',
+                            fontFamily: 'System',
                           ),
                         ),
                       ],

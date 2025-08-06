@@ -1,27 +1,89 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../models/insight.dart';
 
-// Provider for insights
+// Mock insights data
 final insightsProvider = FutureProvider<List<Insight>>((ref) async {
-  try {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return [];
-
-    final doc = await FirebaseFirestore.instance
-        .collection('user_profiles')
-        .doc(uid)
-        .get();
-
-    if (doc.exists && doc.data()!.containsKey('insights')) {
-      final insightsData = doc.data()!['insights'] as List<dynamic>;
-      return insightsData.map((insightData) => Insight.fromMap(insightData as Map<String, dynamic>)).toList();
-    }
-    return _generateDefaultInsights();
-  } catch (e) {
-    return _generateDefaultInsights();
-  }
+  await Future.delayed(const Duration(seconds: 1));
+  
+  return [
+    Insight(
+      id: '1',
+      title: 'Budget Optimization',
+      description: 'Consider reducing your entertainment budget by 15% to meet your savings goal.',
+      category: 'budgeting',
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+      isRead: false,
+      actionText: 'Review Budget',
+      actionUrl: '/budget',
+      type: 'tip',
+    ),
+    Insight(
+      id: '2',
+      title: 'Emergency Fund Alert',
+      description: 'Your emergency fund is below the recommended 3-month expense level.',
+      category: 'savings',
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      isRead: true,
+      actionText: 'Boost Savings',
+      actionUrl: '/savings',
+      type: 'tip',
+    ),
+    Insight(
+      id: '3',
+      title: 'Spending Pattern Detected',
+      description: 'You spend 40% more on weekends. Consider setting weekend spending limits.',
+      category: 'spending',
+      createdAt: DateTime.now().subtract(const Duration(hours: 6)),
+      isRead: false,
+      actionText: 'Set Limits',
+      actionUrl: '/limits',
+      type: 'suggestion',
+    ),
+    Insight(
+      id: '4',
+      title: 'Investment Opportunity',
+      description: 'With your current savings rate, you could start investing in index funds.',
+      category: 'investing',
+      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+      isRead: false,
+      actionText: 'Learn More',
+      actionUrl: '/investing',
+      type: 'suggestion',
+    ),
+    Insight(
+      id: '5',
+      title: 'Bill Payment Reminder',
+      description: 'You have 3 bills due this week. Consider setting up automatic payments.',
+      category: 'bills',
+      createdAt: DateTime.now().subtract(const Duration(hours: 1)),
+      isRead: false,
+      actionText: 'Set Up Auto-Pay',
+      actionUrl: '/bills',
+      type: 'tip',
+    ),
+    Insight(
+      id: '6',
+      title: 'Goal Progress Update',
+      description: 'You\'re 75% to your vacation fund goal. Great progress!',
+      category: 'goals',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
+      isRead: false,
+      actionText: 'View Goals',
+      actionUrl: '/goals',
+      type: 'suggestion',
+    ),
+    Insight(
+      id: '7',
+      title: 'Credit Score Tip',
+      description: 'Paying bills on time can improve your credit score by up to 50 points.',
+      category: 'credit',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 15)),
+      isRead: false,
+      actionText: 'Check Credit',
+      actionUrl: '/credit',
+      type: 'tip',
+    ),
+  ];
 });
 
 // Provider for unread insights
@@ -64,34 +126,39 @@ class InsightsNotifier extends StateNotifier<AsyncValue<List<Insight>>> {
   Future<void> loadInsights() async {
     state = const AsyncValue.loading();
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) {
-        state = AsyncValue.data(_generateDefaultInsights());
-        return;
-      }
-
-      final doc = await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .get();
-
-      if (doc.exists && doc.data()!.containsKey('insights')) {
-        final insightsData = doc.data()!['insights'] as List<dynamic>;
-        final insights = insightsData.map((insightData) => Insight.fromMap(insightData as Map<String, dynamic>)).toList();
-        state = AsyncValue.data(insights);
-      } else {
-        state = AsyncValue.data(_generateDefaultInsights());
-      }
-    } catch (e) {
-      state = AsyncValue.error(e, StackTrace.current);
+      await Future.delayed(const Duration(seconds: 1));
+      final insights = [
+        Insight(
+          id: '1',
+          title: 'Spending Alert',
+          description: 'Your entertainment spending is 20% higher than last month. Consider reviewing your subscriptions.',
+          category: 'spending',
+          createdAt: DateTime.now().subtract(const Duration(days: 1)),
+          isRead: false,
+          actionText: 'Review Subscriptions',
+          actionUrl: '/subscriptions',
+          type: 'alert',
+        ),
+        Insight(
+          id: '2',
+          title: 'Savings Opportunity',
+          description: 'You could save \$150/month by reducing dining out expenses. Try cooking at home more often.',
+          category: 'savings',
+          createdAt: DateTime.now().subtract(const Duration(days: 2)),
+          isRead: true,
+          actionText: 'Set Budget Goal',
+          actionUrl: '/goals',
+          type: 'tip',
+        ),
+      ];
+      state = AsyncValue.data(insights);
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
     }
   }
 
   Future<void> markAsRead(String insightId) async {
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-
       final currentInsights = state.value ?? [];
       final updatedInsights = currentInsights.map((insight) {
         if (insight.id == insightId) {
@@ -99,46 +166,35 @@ class InsightsNotifier extends StateNotifier<AsyncValue<List<Insight>>> {
         }
         return insight;
       }).toList();
-      
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'insights': updatedInsights.map((i) => i.toMap()).toList()}, SetOptions(merge: true));
-
       state = AsyncValue.data(updatedInsights);
-    } catch (e) {
-      state = AsyncValue.error(e, StackTrace.current);
+      
+      await Future.delayed(const Duration(milliseconds: 500));
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
     }
   }
 
   Future<void> addInsight(Insight insight) async {
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-
       final currentInsights = state.value ?? [];
       final updatedInsights = [...currentInsights, insight];
-      
-      await FirebaseFirestore.instance
-          .collection('user_profiles')
-          .doc(uid)
-          .set({'insights': updatedInsights.map((i) => i.toMap()).toList()}, SetOptions(merge: true));
-
       state = AsyncValue.data(updatedInsights);
-    } catch (e) {
-      state = AsyncValue.error(e, StackTrace.current);
+      
+      await Future.delayed(const Duration(milliseconds: 500));
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
     }
   }
 
-  Future<void> generateSmartInsight(String category) async {
+  Future<void> deleteInsight(String insightId) async {
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
-
-      final insight = _generateSmartInsight(category);
-      await addInsight(insight);
-    } catch (e) {
-      // Handle error
+      final currentInsights = state.value ?? [];
+      final updatedInsights = currentInsights.where((i) => i.id != insightId).toList();
+      state = AsyncValue.data(updatedInsights);
+      
+      await Future.delayed(const Duration(milliseconds: 500));
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
     }
   }
 }
@@ -157,6 +213,9 @@ List<Insight> _generateDefaultInsights() {
       category: 'onboarding',
       type: 'tip',
       createdAt: DateTime.now(),
+      isRead: false,
+      actionText: 'Get Started',
+      actionUrl: '/onboarding',
     ),
     Insight(
       id: 'savings_tip',
@@ -165,6 +224,9 @@ List<Insight> _generateDefaultInsights() {
       category: 'savings',
       type: 'tip',
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      isRead: false,
+      actionText: 'Learn More',
+      actionUrl: '/savings-tips',
     ),
     Insight(
       id: 'bill_reminder',
@@ -173,6 +235,9 @@ List<Insight> _generateDefaultInsights() {
       category: 'bills',
       type: 'suggestion',
       createdAt: DateTime.now().subtract(const Duration(days: 2)),
+      isRead: false,
+      actionText: 'Add Bills',
+      actionUrl: '/bills',
     ),
   ];
 }
@@ -190,6 +255,9 @@ Insight _generateSmartInsight(String category) {
         category: 'savings',
         type: 'suggestion',
         createdAt: now,
+        isRead: false,
+        actionText: 'Set Up Auto-Save',
+        actionUrl: '/pots',
       );
     case 'bills':
       return Insight(
@@ -199,6 +267,9 @@ Insight _generateSmartInsight(String category) {
         category: 'bills',
         type: 'tip',
         createdAt: now,
+        isRead: false,
+        actionText: 'Review Bills',
+        actionUrl: '/bills',
       );
     case 'budget':
       return Insight(
@@ -208,6 +279,9 @@ Insight _generateSmartInsight(String category) {
         category: 'budget',
         type: 'suggestion',
         createdAt: now,
+        isRead: false,
+        actionText: 'View Analytics',
+        actionUrl: '/analytics',
       );
     default:
       return Insight(
@@ -217,6 +291,9 @@ Insight _generateSmartInsight(String category) {
         category: 'general',
         type: 'tip',
         createdAt: now,
+        isRead: false,
+        actionText: 'Check Dashboard',
+        actionUrl: '/dashboard',
       );
   }
 } 

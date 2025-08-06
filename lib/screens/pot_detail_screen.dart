@@ -161,124 +161,127 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
           ),
         ),
         child: SafeArea(
-          child: Stack(
-            children: [
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverAppBar(
-                        expandedHeight: 200,
-                        floating: false,
-                        pinned: true,
-                        backgroundColor: Colors.transparent,
-                        elevation: 0,
-                        leading: IconButton(
-                          icon: const Icon(Icons.arrow_back, color: Colors.white),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        actions: [
-                          PopupMenuButton<String>(
-                            icon: const Icon(Icons.more_vert, color: Colors.white),
-                            onSelected: (value) {
-                              if (value == 'delete') {
-                                _deletePot();
-                              }
-                            },
-                            itemBuilder: (context) => [
-                              const PopupMenuItem(
-                                value: 'delete',
-                                child: Row(
+          child: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            child: Stack(
+              children: [
+                FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverAppBar(
+                          expandedHeight: 200,
+                          floating: false,
+                          pinned: true,
+                          backgroundColor: Colors.transparent,
+                          elevation: 0,
+                          leading: IconButton(
+                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                          actions: [
+                            PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert, color: Colors.white),
+                              onSelected: (value) {
+                                if (value == 'delete') {
+                                  _deletePot();
+                                }
+                              },
+                              itemBuilder: (context) => [
+                                const PopupMenuItem(
+                                  value: 'delete',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.delete, color: Colors.red),
+                                      SizedBox(width: 8),
+                                      Text('Delete Pot'),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          flexibleSpace: FlexibleSpaceBar(
+                            title: Text(
+                              widget.pot.name,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontFamily: 'System',
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            background: Container(
+                              margin: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(32),
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(0.2),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.delete, color: Colors.red),
-                                    SizedBox(width: 8),
-                                    Text('Delete Pot'),
+                                    Text(
+                                      '\$${widget.pot.currentAmount.toStringAsFixed(2)}',
+                                      style: const TextStyle(
+                                        fontSize: 32,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                        fontFamily: 'System',
+                                      ),
+                                    ),
+                                    Text(
+                                      'of \$${widget.pot.targetAmount.toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.white.withOpacity(0.8),
+                                        fontFamily: 'System',
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ],
-                        flexibleSpace: FlexibleSpaceBar(
-                          title: Text(
-                            widget.pot.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontFamily: 'SF Pro Display',
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          background: Container(
-                            margin: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(32),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    '\$${widget.pot.currentAmount.toStringAsFixed(2)}',
-                                    style: const TextStyle(
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                      fontFamily: 'SF Pro Display',
-                                    ),
-                                  ),
-                                  Text(
-                                    'of \$${widget.pot.targetAmount.toStringAsFixed(2)}',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.white.withValues(alpha: 0.8),
-                                      fontFamily: 'SF Pro Text',
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildProgressCard(),
-                              const SizedBox(height: 24),
-                              _buildAddMoneyCard(),
-                              const SizedBox(height: 24),
-                              _buildDetailsCard(),
-                            ],
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildProgressCard(),
+                                const SizedBox(height: 24),
+                                _buildAddMoneyCard(),
+                                const SizedBox(height: 24),
+                                _buildDetailsCard(),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Align(
-                alignment: Alignment.topCenter,
-                child: ConfettiWidget(
-                  confettiController: _confettiController,
-                  blastDirection: pi,
-                  maxBlastForce: 5,
-                  minBlastForce: 2,
-                  emissionFrequency: 0.05,
-                  numberOfParticles: 50,
-                  gravity: 0.1,
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: ConfettiWidget(
+                    confettiController: _confettiController,
+                    blastDirection: pi,
+                    maxBlastForce: 5,
+                    minBlastForce: 2,
+                    emissionFrequency: 0.05,
+                    numberOfParticles: 50,
+                    gravity: 0.1,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -298,16 +301,16 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               if (widget.pot.isCompleted)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.2),
+                    color: Colors.green.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+                    border: Border.all(color: Colors.green.withOpacity(0.3)),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -332,10 +335,8 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
             borderRadius: BorderRadius.circular(12),
             child: LinearProgressIndicator(
               value: widget.pot.progressPercentage / 100,
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                _getColorFromString(widget.pot.color),
-              ),
+              backgroundColor: Colors.white.withOpacity(0.2),
+              valueColor: AlwaysStoppedAnimation<Color>(widget.pot.color),
               minHeight: 12,
             ),
           ),
@@ -348,14 +349,14 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               Text(
                 '\$${widget.pot.remainingAmount.toStringAsFixed(2)} remaining',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  fontFamily: 'SF Pro Text',
+                  color: Colors.white.withOpacity(0.8),
+                  fontFamily: 'System',
                 ),
               ),
             ],
@@ -375,7 +376,7 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 16),
@@ -385,33 +386,35 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
                 child: TextFormField(
                   controller: _amountController,
                   keyboardType: TextInputType.number,
+                  onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+                  onEditingComplete: () => FocusScope.of(context).unfocus(),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                   decoration: InputDecoration(
                     hintText: '0.00',
                     hintStyle: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      fontFamily: 'SF Pro Text',
+                      color: Colors.white.withOpacity(0.5),
+                      fontFamily: 'System',
                     ),
                     prefixText: '\$ ',
                     prefixStyle: const TextStyle(
                       color: Colors.white,
-                      fontFamily: 'SF Pro Text',
+                      fontFamily: 'System',
                     ),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.1),
+                    fillColor: Colors.white.withOpacity(0.1),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: Colors.white.withOpacity(0.2),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: Colors.white.withOpacity(0.2),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -430,7 +433,7 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
                 child: ElevatedButton(
                   onPressed: _loading ? null : _addMoney,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _getColorFromString(widget.pot.color),
+                    backgroundColor: widget.pot.color,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -466,7 +469,7 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 16),
@@ -490,8 +493,8 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
           Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Colors.white.withValues(alpha: 0.8),
-              fontFamily: 'SF Pro Text',
+              color: Colors.white.withOpacity(0.8),
+              fontFamily: 'System',
             ),
           ),
           Text(
@@ -499,7 +502,7 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
           ),
         ],
@@ -507,17 +510,4 @@ class _PotDetailScreenState extends ConsumerState<PotDetailScreen>
     );
   }
 
-  Color _getColorFromString(String colorName) {
-    switch (colorName.toLowerCase()) {
-      case '#0f766e': return const Color(0xFF0F766E);
-      case '#3b82f6': return const Color(0xFF3B82F6);
-      case '#10b981': return const Color(0xFF10B981);
-      case '#f59e0b': return const Color(0xFFF59E0B);
-      case '#ef4444': return const Color(0xFFEF4444);
-      case '#8b5cf6': return const Color(0xFF8B5CF6);
-      case '#ec4899': return const Color(0xFFEC4899);
-      case '#6b7280': return const Color(0xFF6B7280);
-      default: return const Color(0xFF0F766E);
-    }
-  }
 } 

@@ -175,7 +175,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
                         widget.bill.name,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -199,7 +199,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
-                                  fontFamily: 'SF Pro Display',
+                                  fontFamily: 'System',
                                 ),
                               ),
                               Text(
@@ -209,7 +209,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
                                   color: widget.bill.isPaid 
                                       ? Colors.green 
                                       : Colors.white.withValues(alpha: 0.8),
-                                  fontFamily: 'SF Pro Text',
+                                  fontFamily: 'System',
                                 ),
                               ),
                             ],
@@ -255,7 +255,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               Container(
@@ -315,7 +315,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
                 'Due ${_formatDate(widget.bill.dueDate)}',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Colors.white,
-                  fontFamily: 'SF Pro Text',
+                  fontFamily: 'System',
                 ),
               ),
             ],
@@ -334,7 +334,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
                   'Recurring bill',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white,
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                 ),
               ],
@@ -355,7 +355,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 16),
@@ -363,8 +363,8 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
           _buildDetailRow('Category', widget.bill.category),
           _buildDetailRow('Due Date', '${widget.bill.dueDate.month}/${widget.bill.dueDate.day}/${widget.bill.dueDate.year}'),
           _buildDetailRow('Recurring', widget.bill.isRecurring ? 'Yes' : 'No'),
-          if (widget.bill.description != null)
-            _buildDetailRow('Description', widget.bill.description!),
+          if (widget.bill.notes.isNotEmpty)
+            _buildDetailRow('Notes', widget.bill.notes),
         ],
       ),
     );
@@ -380,7 +380,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Colors.white.withValues(alpha: 0.8),
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
           ),
           Text(
@@ -388,7 +388,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontFamily: 'SF Pro Text',
+              fontFamily: 'System',
             ),
           ),
         ],
@@ -406,7 +406,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: 'SF Pro Display',
+              fontFamily: 'System',
             ),
           ),
           const SizedBox(height: 16),
@@ -441,7 +441,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen>
                           'Mark as Paid',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontFamily: 'SF Pro Display',
+                            fontFamily: 'System',
                           ),
                         ),
                       ],

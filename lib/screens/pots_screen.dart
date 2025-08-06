@@ -84,7 +84,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                         'Budget Pots',
                         style: TextStyle(
                           color: Colors.white,
-                          fontFamily: 'SF Pro Display',
+                          fontFamily: 'System',
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -98,7 +98,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                               'Save for your goals',
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'SF Pro Text',
+                                fontFamily: 'System',
                               ),
                             ),
                           ],
@@ -155,7 +155,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               Container(
@@ -168,7 +168,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                   '$remainingPots slots left',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.white,
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                 ),
               ),
@@ -193,7 +193,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                             'Upgrade to Premium for unlimited pots!',
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Colors.white,
-                              fontFamily: 'SF Pro Text',
+                              fontFamily: 'System',
                             ),
                           ),
                         ),
@@ -246,7 +246,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
-                    fontFamily: 'SF Pro Display',
+                    fontFamily: 'System',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -254,7 +254,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                   'Create your first savings pot to start reaching your financial goals!',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
-                    fontFamily: 'SF Pro Text',
+                    fontFamily: 'System',
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -316,7 +316,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -335,14 +335,14 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontFamily: 'SF Pro Display',
+                fontFamily: 'System',
               ),
             ),
             Text(
               'of \$${pot.targetAmount.toStringAsFixed(2)}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Colors.white.withValues(alpha: 0.7),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
             const SizedBox(height: 16),
@@ -351,9 +351,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
               child: LinearProgressIndicator(
                 value: pot.progressPercentage / 100,
                 backgroundColor: Colors.white.withValues(alpha: 0.2),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  _getColorFromString(pot.color),
-                ),
+                valueColor: AlwaysStoppedAnimation<Color>(pot.color),
                 minHeight: 8,
               ),
             ),
@@ -362,7 +360,7 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
               '${pot.progressPercentage.toStringAsFixed(1)}%',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Colors.white.withValues(alpha: 0.8),
-                fontFamily: 'SF Pro Text',
+                fontFamily: 'System',
               ),
             ),
           ],
@@ -371,17 +369,5 @@ class _PotsScreenState extends ConsumerState<PotsScreen>
     );
   }
 
-  Color _getColorFromString(String colorName) {
-    switch (colorName.toLowerCase()) {
-      case 'blue': return Colors.blue;
-      case 'orange': return Colors.orange;
-      case 'green': return Colors.green;
-      case 'purple': return Colors.purple;
-      case 'pink': return Colors.pink;
-      case 'yellow': return Colors.yellow;
-      case 'red': return Colors.red;
-      case 'grey': return Colors.grey;
-      default: return const Color(0xFF0F766E);
-    }
-  }
+
 } 

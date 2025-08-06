@@ -37,7 +37,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                     'Net Worth',
                     style: TextStyle(
                       color: Colors.white,
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -60,7 +60,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
-                            fontFamily: 'SF Pro Display',
+                            fontFamily: 'System',
                           ),
                         ),
                       ),
@@ -108,7 +108,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            fontFamily: 'SF Pro Display',
+            fontFamily: 'System',
           ),
         ),
         const SizedBox(height: 16),
@@ -134,7 +134,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                           asset['name'] as String,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.white,
-                            fontFamily: 'SF Pro Text',
+                            fontFamily: 'System',
                           ),
                         ),
                       ),
@@ -143,7 +143,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ],
@@ -159,7 +159,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                     ),
                   ),
                   Text(
@@ -167,7 +167,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.green[400],
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                     ),
                   ),
                 ],
@@ -193,7 +193,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            fontFamily: 'SF Pro Display',
+            fontFamily: 'System',
           ),
         ),
         const SizedBox(height: 16),
@@ -219,7 +219,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                           liability['name'] as String,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.white,
-                            fontFamily: 'SF Pro Text',
+                            fontFamily: 'System',
                           ),
                         ),
                       ),
@@ -228,7 +228,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ],
@@ -244,7 +244,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                     ),
                   ),
                   Text(
@@ -252,7 +252,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.red[400],
-                      fontFamily: 'SF Pro Display',
+                      fontFamily: 'System',
                     ),
                   ),
                 ],
@@ -273,7 +273,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            fontFamily: 'SF Pro Display',
+            fontFamily: 'System',
           ),
         ),
         const SizedBox(height: 16),
@@ -287,7 +287,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                     'This Month',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.8),
-                      fontFamily: 'SF Pro Text',
+                      fontFamily: 'System',
                     ),
                   ),
                   Row(
@@ -299,7 +299,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.green[400],
                           fontWeight: FontWeight.w600,
-                          fontFamily: 'SF Pro Text',
+                          fontFamily: 'System',
                         ),
                       ),
                     ],
@@ -323,7 +323,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                     '📈 Chart Placeholder',
                     style: TextStyle(
                       color: Colors.white,
-                      fontFamily: 'SF Pro Text',
+                      fontFamily: 'System',
                     ),
                   ),
                 ),
@@ -344,7 +344,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            fontFamily: 'SF Pro Display',
+            fontFamily: 'System',
           ),
         ),
         const SizedBox(height: 16),
@@ -357,7 +357,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: 'SF Pro Display',
+                  fontFamily: 'System',
                 ),
               ),
               const SizedBox(height: 8),
@@ -368,7 +368,7 @@ class NetWorthDetailScreen extends ConsumerWidget {
                 '• Consider paying down credit card debt',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Colors.white.withValues(alpha: 0.9),
-                  fontFamily: 'SF Pro Text',
+                  fontFamily: 'System',
                   height: 1.5,
                 ),
               ),
